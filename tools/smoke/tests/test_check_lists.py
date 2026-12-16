@@ -102,6 +102,14 @@ class CheckLists(unittest.TestCase):
         self.assertIn("cargo deny --manifest-path engine/Cargo.toml check licenses advisories bans sources", self.ci)
         self.assertEqual(len(self.ci), len(set(self.ci)), self.ci)
 
+    def test_cargo_deny_is_installed_natively_at_a_pinned_version(self):
+        workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertNotIn("cargo-deny-action", workflow)
+        self.assertIn("uses: dtolnay/rust-toolchain@", workflow)
+        self.assertIn("run: cargo install cargo-deny --version 0.22.2 --locked", workflow)
+        self.assertIn("cargo deny check licenses advisories bans sources", self.ci)
+        self.assertIn("cargo deny --manifest-path engine/Cargo.toml check licenses advisories bans sources", self.ci)
+
     def test_the_windows_jobs_run_the_lists_commands(self):
         windows = from_ci((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"), windows=True)
         self.assertEqual([unfiltered(c) for c in windows], [
